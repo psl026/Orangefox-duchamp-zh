@@ -44,14 +44,23 @@ jobs:
           git clone --depth 1 -b orangefox-14.1 https://github.com/Dip184/android_device_xiaomi_duchamp device/xiaomi/duchamp
           sed -i 's/^TW_EXTRA_LANGUAGES := false/TW_EXTRA_LANGUAGES := true/' device/xiaomi/duchamp/BoardConfig.mk
           grep TW_EXTRA_LANGUAGES device/xiaomi/duchamp/BoardConfig.mk
+          echo "--- 其他设备树 ---"
+          ls device/xiaomi
 
       - name: Build
         run: |
           cd ofox
-          sudo mkdir -p /system/bin
-          sudo chmod 777 /system/bin
+          # 删掉其他机型的设备树，避免它们的 vendorsetup 干扰 lunch
+          for d in $(ls device/xiaomi); do
+            [ "$d" != "duchamp" ] && rm -rf "device/xiaomi/$d" && echo "removed $d"
+          done
+          # 去掉 duchamp vendorsetup 里依赖 RAMDISK_STAGING 的两行
+          sed -i '/RAMDISK_STAGING/d' device/xiaomi/duchamp/vendorsetup.sh
+          echo "--- vendorsetup.sh ---"
+          cat device/xiaomi/duchamp/vendorsetup.sh
           source build/envsetup.sh
           lunch twrp_duchamp-eng
+          echo "TARGET_PRODUCT=$TARGET_PRODUCT"
           mka recoveryimage -j4
 
       - name: Upload
