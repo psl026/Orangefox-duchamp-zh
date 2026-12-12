@@ -57,10 +57,12 @@ jobs:
             fi
           done
           sed -i '/RAMDISK_STAGING/d' device/xiaomi/duchamp/vendorsetup.sh
-          echo "--- vendorsetup.sh ---"
-          cat device/xiaomi/duchamp/vendorsetup.sh
+          echo "=== AndroidProducts ==="
+          find device -name AndroidProducts.mk -print -exec cat {} \;
           source build/envsetup.sh
-          lunch twrp_duchamp-eng
+          echo "=== lunch menu ==="
+          print_lunch_menu || true
+          lunch twrp_duchamp-eng || lunch ofox_duchamp-eng || { echo "LUNCH FAILED"; exit 1; }
           echo "TARGET_PRODUCT=$TARGET_PRODUCT"
           mka recoveryimage -j4
 
