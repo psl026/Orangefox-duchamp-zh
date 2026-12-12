@@ -1,0 +1,65 @@
+name: Build OrangeFox duchamp zh_CN
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Install build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git-core gnupg flex bison build-essential zip curl zlib1g-dev \
+            gcc-multilib g++-multilib libc6-dev-i386 lib32ncurses5-dev x11proto-core-dev libx11-dev \
+            lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig python3 ccache lz4 bc rsync
+          mkdir -p ~/bin
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod a+x ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
+
+      - name: Sync OrangeFox
+        run: |
+          git config --global user.name builder
+          git config --global user.email builder@local
+          mkdir -p ofox && cd ofox
+          repo init -u https://gitlab.com/OrangeFox/Manifest.git -b fox_16.0
+          repo sync -c -j4 --no-clone-bundle --force-sync
+
+      - name: Add duchamp device tree
+        run: |
+          cd ofox
+          git clone --depth 1 -b orangefox-14.1 https://github.com/Dip184/android_device_xiaomi_duchamp device/xiaomi/duchamp
+
+      - name: Inject zh_CN + fonts
+        run: |
+          cd ofox
+          cp "$GITHUB_WORKSPACE/zh_CN.xml" bootable/recovery/twres/languages/zh_CN.xml
+          cp "$GITHUB_WORKSPACE/Roboto-Regular.ttf" bootable/recovery/twres/fonts/Roboto-Regular.ttf
+          cp "$GITHUB_WORKSPACE/Roboto-Medium.ttf" bootable/recovery/twres/fonts/Roboto-Medium.ttf
+
+      - name: Build
+        run: |
+          cd ofox
+          source build/envsetup.sh
+          lunch twrp_duchamp-eng
+          mka recoveryimage -j4
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-duchamp-zh
+          path: ofox/out/target/product/duchamp/recovery.img
+          if-no-files-found: error
