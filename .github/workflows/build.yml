@@ -48,6 +48,8 @@ jobs:
       - name: Build
         run: |
           cd ofox
+          sudo mkdir -p /system/bin
+          sudo chmod 777 /system/bin
           source build/envsetup.sh
           lunch twrp_duchamp-eng
           mka recoveryimage -j4
