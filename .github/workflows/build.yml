@@ -35,7 +35,7 @@ jobs:
           git config --global user.name builder
           git config --global user.email builder@local
           mkdir -p ofox && cd ofox
-          repo init -u https://gitlab.com/OrangeFox/Manifest.git -b fox_16.0
+          repo init -u https://gitlab.com/OrangeFox/Manifest.git -b fox_16.0 --depth=1
           repo sync -c -j4 --no-clone-bundle --force-sync
 
       - name: Add duchamp device tree
