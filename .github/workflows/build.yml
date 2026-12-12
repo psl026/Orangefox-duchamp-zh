@@ -38,17 +38,12 @@ jobs:
           repo init -u https://gitlab.com/OrangeFox/Manifest.git -b fox_16.0 --depth=1
           repo sync -c -j4 --no-clone-bundle --force-sync
 
-      - name: Add duchamp device tree
+      - name: Add device tree and enable Chinese
         run: |
           cd ofox
           git clone --depth 1 -b orangefox-14.1 https://github.com/Dip184/android_device_xiaomi_duchamp device/xiaomi/duchamp
-
-      - name: Inject zh_CN + fonts
-        run: |
-          cd ofox
-          cp "$GITHUB_WORKSPACE/zh_CN.xml" bootable/recovery/twres/languages/zh_CN.xml
-          cp "$GITHUB_WORKSPACE/Roboto-Regular.ttf" bootable/recovery/twres/fonts/Roboto-Regular.ttf
-          cp "$GITHUB_WORKSPACE/Roboto-Medium.ttf" bootable/recovery/twres/fonts/Roboto-Medium.ttf
+          sed -i 's/^TW_EXTRA_LANGUAGES := false/TW_EXTRA_LANGUAGES := true/' device/xiaomi/duchamp/BoardConfig.mk
+          grep TW_EXTRA_LANGUAGES device/xiaomi/duchamp/BoardConfig.mk
 
       - name: Build
         run: |
