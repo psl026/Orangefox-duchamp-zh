@@ -1,18 +1,37 @@
-# OrangeFox duchamp 中文版 云构建
+# OrangeFox R12.0 duchamp 官方中文版
 
-## 用法
-1. 在 GitHub 新建仓库（Public 或 Private 都行）
-2. 把本目录所有文件上传（保持 `.github/workflows/build.yml` 的目录结构）
-3. 进仓库 → Actions → 左侧 "Build OrangeFox duchamp zh_CN" → Run workflow
-4. 等 1–2 小时，构建完成后在该次运行页面底部下载 artifact `OrangeFox-duchamp-zh`
-5. 得到 recovery.img，用 fastboot 刷入 vendor_boot 对应槽位
+Redmi K70E / POCO X6 Pro (duchamp) 的 OrangeFox Recovery，
+用 OrangeFox 官方源码 + 社区设备树云编译，开启官方中文。
 
-## 说明
-- 使用 OrangeFox 官方 `twrp-default.xml` manifest（fox_16.0）+ duchamp 设备树（orangefox-14.1）
-- 编译时把 `zh_CN.xml` 和思源黑体 SC 子集放进 `bootable/recovery/twres/`
-- 产物是正规编译的镜像，AVB/布局由构建系统处理，不会像外部改包那样循环
+## 下载
 
-## 可能遇到的问题
-- lunch 名称不对：控制台里跑 `source build/envsetup.sh && lunch` 查看可用项
-- 磁盘不足：workflow 已含 free-disk-space 步骤
-- 设备树与 fox_16.0 不兼容：换设备树分支，或把 manifest 换成作者用的版本
+Releases 页面。
+
+## 刷入
+
+前提：解锁 BL，系统在 B 槽
+
+    fastboot flash vendor_boot_b recovery.img
+    fastboot reboot recovery
+
+进 rec：Settings → Regional → Language → 简体中文
+
+## 注意
+
+- 只刷 vendor_boot，别碰 lk
+- 刷前备份原版橙狐镜像；刷坏就刷回去
+- 系统更新会覆盖 vendor_boot
+
+## 构建方式
+
+GitHub Actions 自动构建，流程见 `.github/workflows/build.yml`。
+核心改动只有一行：把设备树 `BoardConfig.mk` 里的
+`TW_EXTRA_LANGUAGES := false` 改成 `true`。
+
+## 来源与许可
+
+- OrangeFox Recovery (GPLv2): https://gitlab.com/OrangeFox/bootable/Recovery (fox_16.0)
+- OrangeFox Manifest: https://gitlab.com/OrangeFox/Manifest (fox_16.0)
+- Device tree: https://github.com/Dip184/android_device_xiaomi_duchamp (orangefox-14.1)
+
+镜像可由此仓库的 workflow 完整复现。
